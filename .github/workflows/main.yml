@@ -22,16 +22,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK and accept licenses
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
 
-      - name: Accept remaining SDK licenses
-        run: yes | sdkmanager --licenses
+      - name: Accept Android SDK licenses non-interactively
+        shell: bash
+        run: |
+          yes | head -n 100 > /tmp/sdk-licenses.txt
+          sdkmanager --licenses < /tmp/sdk-licenses.txt
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        shell: bash
+        run: |
+          yes | head -n 100 > /tmp/sdk-licenses.txt
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" < /tmp/sdk-licenses.txt
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
